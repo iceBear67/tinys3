@@ -41,18 +41,28 @@ if (!$dashboard) {
 }
 try {
     $config = require __DIR__ . '/config.php';
-    foreach (['dsn', 'db_user', 'storage_dir', 'admin_password_hash', 'access_key', 'secret_key', 'region'] as $field) {
+    $config['region'] ??= '';
+    $config['storage_dir'] ??= './data';
+    foreach (['dsn', 'db_user', 'admin_password_hash', 'access_key', 'secret_key'] as $field) {
         if (!is_string($config[$field] ?? null) || $config[$field] === '') {
             throw new RuntimeException('Missing configuration field ' . $field);
+        }
+    }
+    foreach (['region', 'storage_dir'] as $field) {
+        if (!is_string($config[$field])) {
+            throw new RuntimeException('Invalid configuration field ' . $field . '.');
         }
     }
     if (!password_get_info($config['admin_password_hash'])['algo']) {
         throw new RuntimeException('Invalid administrator password hash.');
     }
-    $storage = realpath($config['storage_dir']);
-    $webRoot = realpath($_SERVER['DOCUMENT_ROOT']);
-    if (!$storage || !is_dir($storage) || !$webRoot || str_starts_with($storage . '/', $webRoot . '/')) {
-        throw new RuntimeException('Object storage requires an existing directory outside the document root.');
+    $storageDir = $config['storage_dir'];
+    if (!str_starts_with($storageDir, '/')) {
+        $storageDir = __DIR__ . '/' . $storageDir;
+    }
+    $storage = realpath($storageDir);
+    if (!$storage || !is_dir($storage)) {
+        throw new RuntimeException('Object storage requires an existing directory.');
     }
     $db = new PDO($config['dsn'], $config['db_user'], $config['db_password'], [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

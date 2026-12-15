@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 final class S3Api
 {
-    private const XMLNS = 'http://s3.amazonaws.com/doc/2006-03-01/';
-    private const CHECKSUMS = ['crc32' => 'crc32b', 'crc32c' => 'crc32c', 'sha1' => 'sha1', 'sha256' => 'sha256'];
+    private const string XMLNS = 'http://s3.amazonaws.com/doc/2006-03-01/';
+    private const array CHECKSUMS = ['crc32' => 'crc32b', 'crc32c' => 'crc32c', 'sha1' => 'sha1', 'sha256' => 'sha256'];
     // The leading @ cannot occur in an HTTP metadata field name.
-    private const STORED_CHECKSUM = '@s3-checksum';
-    private array $headers = [];
-    private array $query = [];
+    private const string STORED_CHECKSUM = '@s3-checksum';
+    private array $headers;
+    private array $query;
     private string $bucket;
     private string $key;
 
@@ -83,12 +83,12 @@ final class S3Api
                 break;
             case 'GetBucketLocation':
                 $this->store->listObjects($this->bucket, '', '', 0, null);
-                $region = $config['region'] === 'us-east-1' ? '' : $config['region'];
+                $region = ($config['region'] ?? '') === 'us-east-1' ? '' : ($config['region'] ?? '');
                 self::xml('LocationConstraint', htmlspecialchars($region, ENT_XML1, 'UTF-8'));
                 break;
             case 'HeadBucket':
                 $this->store->listObjects($this->bucket, '', '', 0, null);
-                header('x-amz-bucket-region: ' . $config['region']);
+                header('x-amz-bucket-region: ' . ($config['region'] ?? ''));
                 http_response_code(200);
                 break;
             case 'DeleteBucket':
@@ -317,7 +317,8 @@ final class S3Api
                 || count($xml->xpath('./*')) !== 1 || !isset($xml->LocationConstraint) || $xml->xpath('./*/*')) {
                 throw new S3Error('MalformedXML', 'Invalid CreateBucketConfiguration.', 400);
             }
-            if ((string) $xml->LocationConstraint !== ($config['region'] ?? 'us-east-1')) {
+            $region = $config['region'] ?? '';
+            if ($region !== '' && (string) $xml->LocationConstraint !== $region) {
                 throw new S3Error('InvalidLocationConstraint', 'The location must match the configured region.', 400);
             }
         }
