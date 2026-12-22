@@ -444,9 +444,9 @@ else: $this->formPage($title); endif; ?>
 <div class="heading"><div><h1>Buckets</h1><p class="intro">Manage the buckets in your storage instance.</p></div><a class="button primary" href="<?= self::href(['view' => 'create']) ?>"><?= self::icon('plus') ?> Create bucket</a></div>
 <section class="panel"><div class="panel-head"><h2>All buckets <span class="count"><?= number_format(count($rows)) ?></span></h2></div>
 <?php if (!$rows): $this->emptyState('bucket', 'No buckets yet', 'Create a bucket to start storing objects.', ['view' => 'create'], 'Create bucket'); else: ?>
-<div class="table-scroll"><table><thead><tr><th>Bucket name</th><th>Created</th><th class="actions">Actions</th></tr></thead><tbody>
+<div class="table-scroll"><table><thead><tr><th>Bucket name</th><th>Size</th><th>Created</th><th class="actions">Actions</th></tr></thead><tbody>
 <?php foreach ($rows as $row): $name = $row['name']; ?>
-<tr><td><a class="entity" href="<?= self::href(['view' => 'files', 'bucket' => $name]) ?>"><span class="tile tile-bucket"><?= self::icon('bucket') ?></span><?= self::e($name) ?></a></td><td><?= self::date($row['created_at']) ?></td><td class="actions"><a class="icon-button danger-icon" href="<?= self::href(['view' => 'delete-bucket', 'bucket' => $name]) ?>" title="Delete bucket" aria-label="Delete bucket <?= self::e($name) ?>"><?= self::icon('trash') ?></a></td></tr>
+<tr><td><a class="entity" href="<?= self::href(['view' => 'files', 'bucket' => $name]) ?>"><span class="tile tile-bucket"><?= self::icon('bucket') ?></span><?= self::e($name) ?></a></td><td class="number"><?= self::size((int) $row['byte_count']) ?></td><td><?= self::date($row['created_at']) ?></td><td class="actions"><a class="icon-button danger-icon" href="<?= self::href(['view' => 'delete-bucket', 'bucket' => $name]) ?>" title="Delete bucket" aria-label="Delete bucket <?= self::e($name) ?>"><?= self::icon('trash') ?></a></td></tr>
 <?php endforeach; ?></tbody></table></div><?php endif; ?></section>
 <?php
     }

@@ -23,7 +23,7 @@ final class Store
 
     public function buckets(): array
     {
-        return $this->query('SELECT name, created_at FROM buckets ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
+        return $this->query('SELECT name, created_at, byte_count FROM buckets ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function createBucket(string $bucket): void
